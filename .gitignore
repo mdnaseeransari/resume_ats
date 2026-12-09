@@ -1,0 +1,37 @@
+# Python & Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+staticfiles/
+media/
+db.sqlite3
+db.sqlite3-journal
+
+# Environment & Secrets
+.env
+*.pem
+*.key
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+.terraform.lock.hcl
+crash.log
+
+# Ansible generated files
+infra/ansible/inventory.ini
+infra/ansible/vars/secrets.yml
+*.retry
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

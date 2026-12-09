@@ -1,0 +1,112 @@
+<footer class="w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-950/40 backdrop-blur-md transition-colors duration-200 mt-auto">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      
+      <!-- Brand & Mission -->
+      <div class="space-y-4 md:col-span-1">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-lg text-slate-900 dark:text-white">
+            Resume<span class="text-indigo-600 dark:text-indigo-400">IQ</span>
+          </span>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          AI-powered resume intelligence, deterministic ATS optimization, and modern interactive builder engineered to land top-tier tech offers.
+        </p>
+        <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Gemini 2.5 Flash Engine Active</span>
+        </div>
+      </div>
+
+      <!-- Product Links -->
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200 mb-4">Product</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a href="{% url 'analyzer:analyze' %}" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              Resume Analyzer
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'analyzer:optimize' %}" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              ATS Match & Optimizer
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'builder:builder' %}" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              Live Resume Builder
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'accounts:dashboard' %}" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              User Dashboard
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Resources -->
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200 mb-4">Resources</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a href="{% url 'core:about' %}" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              About & Methodology
+            </a>
+          </li>
+          <li>
+            <span class="text-slate-400 dark:text-slate-500 cursor-not-allowed">ATS Best Practices (2025)</span>
+          </li>
+          <li>
+            <span class="text-slate-400 dark:text-slate-500 cursor-not-allowed">Action Verb Library</span>
+          </li>
+          <li>
+            <span class="text-slate-400 dark:text-slate-500 cursor-not-allowed">Sample Tech Resumes</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Legal & Architecture -->
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-900 dark:text-slate-200 mb-4">Trust & Legal</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li>
+            <a href="{% url 'core:privacy' %}" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              Privacy Policy
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'core:terms' %}" class="text-slate-600 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+              Terms of Service
+            </a>
+          </li>
+          <li>
+            <span class="text-xs text-slate-500 dark:text-slate-400 block pt-1">
+              Zero PII stored permanently for guest runs. Client resumes are evaluated ephemeral-first.
+            </span>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="mt-12 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <p>&copy; 2025 ResumeIQ. Crafted with precision for high-performing tech candidates.</p>
+      <div class="flex items-center gap-4">
+        <span>Django 5.x</span>
+        <span>&bull;</span>
+        <span>React 18</span>
+        <span>&bull;</span>
+        <span>Google Gemini</span>
+        <span>&bull;</span>
+        <span>Tailwind CSS</span>
+      </div>
+    </div>
+  </div>
+</footer>

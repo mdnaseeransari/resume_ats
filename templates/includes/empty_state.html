@@ -1,0 +1,27 @@
+{% comment %}
+Reusable Empty State component:
+Params:
+  - title: Heading string
+  - description: Supporting text
+  - action_url: Link URL (optional)
+  - action_label: Button text (optional)
+{% endcomment %}
+<div class="flex flex-col items-center justify-center p-8 sm:p-12 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
+  <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 shadow-inner">
+    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+    </svg>
+  </div>
+  <h3 class="font-display font-semibold text-base sm:text-lg text-slate-900 dark:text-white mb-1.5">
+    {{ title|default:"No items found" }}
+  </h3>
+  <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">
+    {{ description|default:"Get started by creating or analyzing your first resume." }}
+  </p>
+  {% if action_url and action_label %}
+    <a href="{{ action_url }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm transition-all duration-150">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+      {{ action_label }}
+    </a>
+  {% endif %}
+</div>

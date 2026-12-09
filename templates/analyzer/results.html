@@ -1,0 +1,481 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ analysis.title }} &mdash; Analysis Report | ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+  
+  <!-- Top Navigation & Report Meta Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="space-y-1.5">
+      <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+        <a href="{% url 'core:landing' %}" class="hover:underline">Home</a>
+        <span>/</span>
+        <a href="{% url 'analyzer:analyze' %}" class="hover:underline">Analyzer</a>
+        <span>/</span>
+        <span>Report</span>
+      </div>
+      <h1 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+        {{ analysis.title }}
+      </h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-3">
+        <span>File: {{ analysis.file_name|default:"Pasted Text" }}</span>
+        <span>&bull;</span>
+        <span>Scanned: {{ analysis.created_at|date:"M d, Y &bull; H:i" }}</span>
+        <span>&bull;</span>
+        <span class="text-emerald-600 dark:text-emerald-400 font-medium">ATS Engine {{ analysis.prompt_version }}</span>
+      </p>
+    </div>
+
+    <!-- Quick Action CTAs -->
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="{% url 'analyzer:optimize' %}?analysis_id={{ analysis.id }}" 
+         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 shadow-md shadow-violet-500/20 active:scale-95 transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+        Optimize for Job Description
+      </a>
+      <a href="{% url 'builder:builder' %}?analysis_id={{ analysis.id }}" 
+         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm active:scale-95 transition-all">
+        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+        Load into Resume Builder
+      </a>
+      <button onclick="window.print()" class="p-2.5 rounded-xl text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 transition-all" title="Print / Save PDF">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Overall Score Card & Summary Verdict -->
+  <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800/90 shadow-xl">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      
+      <!-- Circular Overall Score Gauge -->
+      <div class="lg:col-span-4 flex flex-col items-center justify-center p-4 border-b lg:border-b-0 lg:border-r border-slate-200/70 dark:border-slate-800/70">
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" class="score-circle-track" stroke-width="8" fill="transparent" />
+            <circle cx="50" cy="50" r="42" 
+                    class="transition-all duration-1000 ease-out {% if analysis.overall_score >= 80 %}stroke-emerald-500{% elif analysis.overall_score >= 60 %}stroke-amber-500{% else %}stroke-rose-500{% endif %}"
+                    stroke-width="8" 
+                    stroke-dasharray="264" 
+                    stroke-dashoffset="calc(264 - (264 * {{ analysis.overall_score }}) / 100)" 
+                    stroke-linecap="round" 
+                    fill="transparent" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <span class="font-display font-black text-4xl sm:text-5xl text-slate-900 dark:text-white">
+              {{ analysis.overall_score }}
+            </span>
+            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">
+              / 100
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-4 text-center">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider {% if analysis.overall_score >= 85 %}bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800{% elif analysis.overall_score >= 70 %}bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800{% elif analysis.overall_score >= 55 %}bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800{% else %}bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800{% endif %}">
+            {% if analysis.overall_score >= 85 %}Exceptional Candidate{% elif analysis.overall_score >= 70 %}Strong ATS Match{% elif analysis.overall_score >= 55 %}Average Candidate{% else %}Major Optimization Needed{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <!-- Executive Verdict & Breakdown -->
+      <div class="lg:col-span-8 space-y-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            Executive Verdict
+          </span>
+          <p class="font-display font-medium text-base sm:text-lg text-slate-900 dark:text-white leading-relaxed mt-1">
+            {{ data.summary_verdict }}
+          </p>
+        </div>
+
+        <!-- Detected Contact & Core Sections Checklist -->
+        <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800/70">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-2.5">
+            ATS Checklist & Contact Details
+          </span>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border {% if contact.has_email %}bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 text-emerald-700 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-400 line-through{% endif %}">
+              <span>&#10003;</span> Email ({{ contact.email|default:"Missing" }})
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border {% if contact.has_phone %}bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 text-emerald-700 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-400 line-through{% endif %}">
+              <span>&#10003;</span> Phone ({{ contact.phone|default:"Missing" }})
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border {% if contact.has_linkedin %}bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 text-emerald-700 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-400 line-through{% endif %}">
+              <span>&#10003;</span> LinkedIn
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border {% if contact.has_github %}bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 text-emerald-700 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-400 line-through{% endif %}">
+              <span>&#10003;</span> GitHub
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border {% if contact.has_experience %}bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 text-emerald-700 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-400 line-through{% endif %}">
+              <span>&#10003;</span> Work Experience
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border {% if contact.has_skills %}bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 text-emerald-700 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-400 line-through{% endif %}">
+              <span>&#10003;</span> Skills Section
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border {% if contact.has_education %}bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 text-emerald-700 dark:text-emerald-300{% else %}bg-slate-100 dark:bg-slate-800 border-slate-200 text-slate-400 line-through{% endif %}">
+              <span>&#10003;</span> Education
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 6 Vectors Radar Chart & Breakdown Meters -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Section Score Bars -->
+    <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 space-y-5 border border-slate-200/90 dark:border-slate-800/90">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800/70">
+        <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+          Vector Performance
+        </h2>
+        <span class="text-xs text-slate-500">6 dimensions evaluated</span>
+      </div>
+
+      <div class="space-y-4">
+        
+        <!-- Impact -->
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="text-slate-800 dark:text-slate-200">Impact & XYZ Formula (25%)</span>
+            <span class="text-indigo-600 dark:text-indigo-400">{{ sections.impact.score|default:70 }}/100</span>
+          </div>
+          <div class="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="score-progress-bar h-full bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-full transition-all duration-1000" data-score="{{ sections.impact.score|default:70 }}"></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ sections.impact.feedback }}</p>
+        </div>
+
+        <!-- Keywords -->
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="text-slate-800 dark:text-slate-200">ATS Keywords & Tech Stack (20%)</span>
+            <span class="text-violet-600 dark:text-violet-400">{{ sections.keywords.score|default:70 }}/100</span>
+          </div>
+          <div class="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="score-progress-bar h-full bg-gradient-to-r from-violet-500 to-violet-600 rounded-full transition-all duration-1000" data-score="{{ sections.keywords.score|default:70 }}"></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ sections.keywords.feedback }}</p>
+          {% if sections.keywords.matched %}
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              {% for kw in sections.keywords.matched %}
+                <span class="text-[10px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200/50 px-2 py-0.5 rounded">
+                  &#10003; {{ kw }}
+                </span>
+              {% endfor %}
+              {% for kw in sections.keywords.suggested %}
+                <span class="text-[10px] font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300 border border-indigo-200/50 px-2 py-0.5 rounded">
+                  + Add {{ kw }}
+                </span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Structure -->
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="text-slate-800 dark:text-slate-200">Structure & Hierarchy (20%)</span>
+            <span class="text-emerald-600 dark:text-emerald-400">{{ sections.structure.score|default:70 }}/100</span>
+          </div>
+          <div class="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="score-progress-bar h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-1000" data-score="{{ sections.structure.score|default:70 }}"></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ sections.structure.feedback }}</p>
+        </div>
+
+        <!-- Clarity -->
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1">
+            <span class="text-slate-800 dark:text-slate-200">Clarity & Professional Tone (15%)</span>
+            <span class="text-amber-600 dark:text-amber-400">{{ sections.clarity.score|default:70 }}/100</span>
+          </div>
+          <div class="h-2.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div class="score-progress-bar h-full bg-gradient-to-r from-amber-500 to-yellow-500 rounded-full transition-all duration-1000" data-score="{{ sections.clarity.score|default:70 }}"></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">{{ sections.clarity.feedback }}</p>
+        </div>
+
+        <!-- Formatting & Length in 2-col mini -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-800 dark:text-slate-200">Formatting (10%)</span>
+              <span class="text-slate-700 dark:text-slate-300">{{ sections.formatting.score|default:70 }}/100</span>
+            </div>
+            <div class="h-2 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="score-progress-bar h-full bg-slate-600 dark:bg-slate-400 rounded-full transition-all duration-1000" data-score="{{ sections.formatting.score|default:70 }}"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-800 dark:text-slate-200">Length & Density (10%)</span>
+              <span class="text-slate-700 dark:text-slate-300">{{ sections.length.score|default:70 }}/100</span>
+            </div>
+            <div class="h-2 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="score-progress-bar h-full bg-slate-600 dark:bg-slate-400 rounded-full transition-all duration-1000" data-score="{{ sections.length.score|default:70 }}"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Chart.js Radar Chart Visualization -->
+    <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-between border border-slate-200/90 dark:border-slate-800/90">
+      <div class="w-full flex items-center justify-between pb-3 border-b border-slate-200/70 dark:border-slate-800/70">
+        <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+          Radar Profile
+        </h2>
+        <span class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold">ATS Visual Map</span>
+      </div>
+
+      <div class="w-full h-72 sm:h-80 relative flex items-center justify-center p-2">
+        <canvas id="radarChart"></canvas>
+      </div>
+
+      <div class="w-full pt-3 border-t border-slate-200/70 dark:border-slate-800/70 text-center">
+        <span class="text-xs text-slate-500">Target benchmark: balanced hexagonal shape over 80 threshold</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Strengths & Weaknesses Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+    
+    <!-- Strengths -->
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-emerald-200/70 dark:border-emerald-950/60 bg-emerald-50/20 dark:bg-emerald-950/10 space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold">
+          &#10003;
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+          Candidate Strengths
+        </h3>
+      </div>
+
+      <ul class="space-y-3">
+        {% for strength in data.strengths %}
+          <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <span class="text-emerald-500 font-bold mt-0.5">&bull;</span>
+            <span>{{ strength }}</span>
+          </li>
+        {% empty %}
+          <li class="text-xs text-slate-500">No specific strengths parsed.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <!-- Weaknesses -->
+    <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-rose-200/70 dark:border-rose-950/60 bg-rose-50/20 dark:bg-rose-950/10 space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 flex items-center justify-center font-bold">
+          !
+        </div>
+        <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+          Areas for Improvement
+        </h3>
+      </div>
+
+      <ul class="space-y-3">
+        {% for weakness in data.weaknesses %}
+          <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            <span class="text-rose-500 font-bold mt-0.5">&bull;</span>
+            <span>{{ weakness }}</span>
+          </li>
+        {% empty %}
+          <li class="text-xs text-slate-500">No weaknesses detected.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- Prioritized Action Plan -->
+  <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800/90 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-slate-800/70">
+      <div>
+        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">
+          Prioritized Action Items
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Execute these changes in order of priority to maximize recruiter callback rates.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {% for item in data.improvements %}
+        <div class="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800/70 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+              Section: {{ item.section }}
+            </span>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full {% if item.priority == 'High' %}bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60{% elif item.priority == 'Medium' %}bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/60{% else %}bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300{% endif %}">
+              {{ item.priority }} Priority
+            </span>
+          </div>
+          <p class="text-sm font-semibold text-slate-900 dark:text-white">
+            {{ item.action }}
+          </p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            <strong class="text-slate-700 dark:text-slate-300">Why:</strong> {{ item.reason }}
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Bullet-Point AI Rewrite Suggestions -->
+  <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800/90 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/70 dark:border-slate-800/70">
+      <div>
+        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">
+          Bullet-Point AI Rewrites
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Direct before/after replacements utilizing Google's XYZ formula. Click to copy directly into your resume.
+        </p>
+      </div>
+    </div>
+
+    <div class="space-y-6">
+      {% for rewrite in data.bullet_rewrites %}
+        <div class="p-5 rounded-2xl bg-white/70 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800/80 space-y-3">
+          
+          <!-- Original -->
+          <div class="p-3.5 rounded-xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/60 dark:border-rose-900/40">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 block mb-1">
+              Original (Weak / Low Impact)
+            </span>
+            <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 italic">
+              &ldquo;{{ rewrite.original }}&rdquo;
+            </p>
+          </div>
+
+          <!-- Improved with Copy Action -->
+          <div class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/70 dark:border-emerald-900/50 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+                AI Improved (Google XYZ Formula)
+              </span>
+              <button
+                type="button"
+                onclick="window.handleCopyBullet('{{ rewrite.improved|escapejs }}', {{ forloop.counter0 }})"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-100/80 dark:bg-emerald-900/50 hover:bg-emerald-200 active:scale-95 transition-all"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg>
+                Copy Rewrite
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
+              {{ rewrite.improved }}
+            </p>
+            {% if rewrite.explanation %}
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-emerald-200/40 dark:border-emerald-900/30">
+                <strong>Recruiter Rationale:</strong> {{ rewrite.explanation }}
+              </p>
+            {% endif %}
+          </div>
+
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Bottom CTA Row -->
+  <div class="flex flex-col sm:flex-row items-center justify-between gap-4 p-6 glass-panel rounded-2xl border border-slate-200/80 dark:border-slate-800/80">
+    <div>
+      <h4 class="font-display font-semibold text-base text-slate-900 dark:text-white">
+        Next step: Optimize for a specific job application
+      </h4>
+      <p class="text-xs text-slate-500">
+        Paste a job description to uncover missing keywords and match percentage.
+      </p>
+    </div>
+    <a href="{% url 'analyzer:optimize' %}?analysis_id={{ analysis.id }}" 
+       class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md active:scale-95 transition-all text-center">
+      ATS Job Optimizer &rarr;
+    </a>
+  </div>
+
+</div>
+
+<!-- React Results Interactions Root (invisible manager) -->
+<div id="results-interactive-root"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/analyzer-react.js' %}"></script>
+
+<script>
+  // Initialize Chart.js Radar Chart & Progress Bars
+  document.addEventListener('DOMContentLoaded', () => {
+    // Set section score progress bar widths dynamically
+    document.querySelectorAll('.score-progress-bar[data-score]').forEach(el => {
+      const score = el.getAttribute('data-score') || '70';
+      el.style.width = score + '%';
+    });
+
+    const ctx = document.getElementById('radarChart');
+    if (!ctx) return;
+
+    const labels = {{ radar_labels_json|safe }};
+    const scores = {{ radar_scores_json|safe }};
+    const isDark = document.documentElement.classList.contains('dark');
+
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.15)' : 'rgba(148, 163, 184, 0.25)';
+    const textColor = isDark ? '#cbd5e1' : '#475569';
+
+    new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Your Resume',
+          data: scores,
+          backgroundColor: 'rgba(99, 102, 241, 0.22)',
+          borderColor: '#6366f1',
+          borderWidth: 2,
+          pointBackgroundColor: '#4f46e5',
+          pointBorderColor: '#ffffff',
+          pointHoverBackgroundColor: '#ffffff',
+          pointHoverBorderColor: '#4f46e5',
+          pointRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          r: {
+            angleLines: { color: gridColor },
+            grid: { color: gridColor },
+            pointLabels: {
+              font: { size: 11, family: 'Inter', weight: 600 },
+              color: textColor
+            },
+            suggestedMin: 30,
+            suggestedMax: 100,
+            ticks: {
+              display: false,
+              stepSize: 20
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

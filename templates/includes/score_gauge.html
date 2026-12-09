@@ -1,0 +1,51 @@
+{% comment %}
+Reusable Circular Score Gauge:
+Params:
+  - score: integer (0-100)
+  - size: 'sm', 'md', 'lg', 'xl' (default: 'lg')
+  - label: string (e.g. 'Overall Score')
+  - subtitle: string (optional)
+{% endcomment %}
+<div class="flex flex-col items-center justify-center text-center">
+  <div class="relative flex items-center justify-center 
+              {% if size == 'sm' %}w-20 h-20{% elif size == 'md' %}w-28 h-28{% elif size == 'xl' %}w-44 h-44{% else %}w-36 h-36{% endif %}">
+    
+    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+      <!-- Background track -->
+      <circle cx="50" cy="50" r="42" 
+              class="score-circle-track" 
+              stroke-width="8" 
+              fill="transparent" />
+      
+      <!-- Progress circle -->
+      <circle cx="50" cy="50" r="42"
+              class="transition-all duration-1000 ease-out 
+                     {% if score >= 80 %}stroke-emerald-500{% elif score >= 60 %}stroke-amber-500{% else %}stroke-rose-500{% endif %}"
+              stroke-width="8"
+              stroke-dasharray="264"
+              stroke-dashoffset="calc(264 - (264 * {{ score|default:0 }}) / 100)"
+              stroke-linecap="round"
+              fill="transparent" />
+    </svg>
+
+    <!-- Center Label -->
+    <div class="absolute inset-0 flex flex-col items-center justify-center">
+      <span class="font-display font-extrabold text-slate-900 dark:text-white 
+                   {% if size == 'sm' %}text-lg{% elif size == 'md' %}text-2xl{% elif size == 'xl' %}text-4xl{% else %}text-3xl{% endif %}">
+        {{ score|default:0 }}
+      </span>
+      <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 -mt-0.5">/ 100</span>
+    </div>
+  </div>
+
+  {% if label %}
+    <span class="mt-2.5 text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+      {{ label }}
+    </span>
+  {% endif %}
+  {% if subtitle %}
+    <span class="text-xs text-slate-500 dark:text-slate-400">
+      {{ subtitle }}
+    </span>
+  {% endif %}
+</div>

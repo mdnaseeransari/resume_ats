@@ -1,0 +1,49 @@
+---
+- name: Update apt package cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install Python, Nginx, Git, and WeasyPrint system dependencies
+  ansible.builtin.apt:
+    name:
+      - python3
+      - python3-pip
+      - python3-venv
+      - python3-dev
+      - build-essential
+      - git
+      - nginx
+      - ufw
+      - libpango-1.0-0
+      - libpangocairo-1.0-0
+      - libgdk-pixbuf-2.0-0
+      - libcairo2
+      - libffi-dev
+      - shared-mime-info
+      - libjpeg-dev
+      - zlib1g-dev
+      - fonts-liberation
+      - fonts-dejavu-core
+    state: present
+
+- name: Ensure Nginx service is enabled and started
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+    state: started
+
+- name: Allow OpenSSH through UFW before enabling firewall
+  ansible.builtin.command: ufw allow OpenSSH
+  register: ufw_ssh
+  changed_when: "'Rule added' in ufw_ssh.stdout"
+
+- name: Allow Nginx Full (HTTP/HTTPS) through UFW
+  ansible.builtin.command: ufw allow 'Nginx Full'
+  register: ufw_nginx
+  changed_when: "'Rule added' in ufw_nginx.stdout"
+
+- name: Enable UFW firewall non-interactively
+  ansible.builtin.command: ufw --force enable
+  register: ufw_enable
+  changed_when: "'Firewall is active' in ufw_enable.stdout"

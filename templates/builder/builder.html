@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Live ATS Resume Builder &mdash; ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="w-full">
+  <!-- React Live Resume Builder Mount Point -->
+  <div
+    id="resume-builder-root"
+    data-initial-resume="{{ initial_data_json|escape }}"
+    data-initial-title="{{ initial_title|escape }}"
+    data-initial-template="{{ initial_template|escape }}"
+    data-initial-accent="{{ initial_accent|escape }}"
+    data-resume-id="{{ resume_id|escape }}"
+  >
+    <!-- Server Fallback Skeleton -->
+    <div class="max-w-7xl mx-auto px-4 py-12 animate-pulse">
+      <div class="h-12 bg-slate-200 dark:bg-slate-800 rounded-2xl mb-8"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-6 h-96 bg-slate-100 dark:bg-slate-900 rounded-2xl"></div>
+        <div class="lg:col-span-6 h-96 bg-slate-100 dark:bg-slate-900 rounded-2xl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/builder-react.js' %}"></script>
+{% endblock %}

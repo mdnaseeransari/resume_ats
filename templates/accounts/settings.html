@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Settings &mdash; ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-10">
+  
+  <!-- Header -->
+  <div class="space-y-1.5 pb-6 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+      <a href="{% url 'accounts:dashboard' %}" class="hover:underline">Dashboard</a>
+      <span>/</span>
+      <span>Settings</span>
+    </div>
+    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+      Account & Security Settings
+    </h1>
+    <p class="text-xs sm:text-sm text-slate-500">
+      Manage your candidate profile credentials and data privacy preferences
+    </p>
+  </div>
+
+  <!-- Profile Information Card -->
+  <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800/90 space-y-6">
+    <div class="border-b border-slate-200/70 dark:border-slate-800/70 pb-3">
+      <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+        Profile Information
+      </h2>
+      <p class="text-xs text-slate-500">
+        Update your personal name and contact email address
+      </p>
+    </div>
+
+    <form method="post" class="space-y-4 max-w-xl">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_profile">
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            First Name
+          </label>
+          {{ profile_form.first_name }}
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            Last Name
+          </label>
+          {{ profile_form.last_name }}
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+          Email Address
+        </label>
+        {{ profile_form.email }}
+      </div>
+
+      <button
+        type="submit"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm active:scale-95 transition-all"
+      >
+        Save Profile
+      </button>
+    </form>
+  </div>
+
+  <!-- Password Change Card -->
+  <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200/90 dark:border-slate-800/90 space-y-6">
+    <div class="border-b border-slate-200/70 dark:border-slate-800/70 pb-3">
+      <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+        Change Password
+      </h2>
+      <p class="text-xs text-slate-500">
+        Ensure your account uses a secure password of at least 6 characters
+      </p>
+    </div>
+
+    <form method="post" class="space-y-4 max-w-xl">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="change_password">
+
+      {% for field in password_form %}
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5">
+            {{ field.label }}
+          </label>
+          <input
+            type="password"
+            name="{{ field.name }}"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+          />
+          {% if field.errors %}
+            <p class="text-xs text-rose-500 mt-1">{{ field.errors.0 }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <button
+        type="submit"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-500 shadow-sm active:scale-95 transition-all"
+      >
+        Update Password
+      </button>
+    </form>
+  </div>
+
+  <!-- Danger Zone Card -->
+  <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-rose-300 dark:border-rose-900/60 bg-rose-50/20 dark:bg-rose-950/10 space-y-4">
+    <div class="border-b border-rose-200/60 dark:border-rose-900/40 pb-3">
+      <h2 class="font-display font-bold text-lg text-rose-700 dark:text-rose-400">
+        Danger Zone: Delete Account & Data
+      </h2>
+      <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+        Permanently delete your user account and all saved resumes, diagnostic scans, and ATS match records. This action cannot be undone.
+      </p>
+    </div>
+
+    <form method="post" class="space-y-4 max-w-xl" onsubmit="return confirm('Are you sure you want to permanently delete your account and all data?');">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete_account">
+
+      <div>
+        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+          To confirm, type <span class="text-rose-600 font-mono font-bold">DELETE</span> below:
+        </label>
+        <input
+          type="text"
+          name="confirm_delete"
+          placeholder="DELETE"
+          required
+          class="w-full px-4 py-2.5 rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-rose-500 focus:outline-none"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 shadow-sm active:scale-95 transition-all"
+      >
+        Permanently Delete Everything
+      </button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}

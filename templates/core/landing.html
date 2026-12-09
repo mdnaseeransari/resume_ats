@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ResumeIQ &mdash; AI Resume Analyzer, ATS Optimizer & Builder{% endblock %}
+
+{% block content %}
+<div class="relative overflow-hidden bg-grid-pattern">
+  
+  <!-- Subtle Ambient Glows -->
+  <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-indigo-500/20 via-violet-500/15 to-purple-500/0 blur-3xl pointer-events-none rounded-full animate-glow"></div>
+  <div class="absolute top-10 right-10 w-72 h-72 bg-violet-500/10 blur-3xl pointer-events-none rounded-full"></div>
+
+  <!-- Hero Section -->
+  <section class="relative pt-12 pb-20 sm:pt-20 sm:pb-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+      
+      <!-- Left Column: Copy & CTAs -->
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+        
+        <!-- Live Badge -->
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50/90 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 backdrop-blur-md shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+          <span>Engineered for 2025 Tech Job Market</span>
+          <span class="text-slate-400">&bull;</span>
+          <span class="text-indigo-600 dark:text-indigo-400 font-bold">Gemini 2.5 Active</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+          Your resume, re-engineered for the <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-600 dark:from-indigo-400 dark:to-violet-400">top 1%</span> of interviews.
+        </h1>
+
+        <!-- Subheadline -->
+        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+          Stop getting silently rejected by automated ATS filters. Get instant vector scoring across impact, keywords, and layout, with bullet-by-bullet AI rewrites and 1-click ATS-certified templates.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+          <a href="{% url 'analyzer:analyze' %}" 
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-2xl text-base font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 shadow-xl shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all duration-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Analyze My Resume
+            <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full font-medium">Free</span>
+          </a>
+
+          <a href="{% url 'builder:builder' %}" 
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl text-base font-semibold text-slate-800 dark:text-slate-100 bg-white/80 dark:bg-slate-900/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800/90 shadow-sm hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200">
+            <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            Build from Scratch
+          </a>
+        </div>
+
+        <!-- Micro Social Proof & Targeting Link -->
+        <div class="pt-2 flex items-center justify-center lg:justify-start gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <a href="{% url 'analyzer:optimize' %}" class="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            Target a specific Job Description &rarr;
+          </a>
+          <span>&bull;</span>
+          <span>No credit card required</span>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Interactive React Score Preview -->
+      <div class="lg:col-span-5 relative">
+        <div id="hero-score-preview-root" class="relative z-10">
+          <!-- Fallback loader while React mounts -->
+          <div class="w-full glass-panel rounded-3xl p-8 border border-slate-200 dark:border-slate-800 animate-pulse">
+            <div class="h-6 w-32 bg-slate-200 dark:bg-slate-800 rounded-md mb-6"></div>
+            <div class="w-36 h-36 rounded-full bg-slate-200 dark:bg-slate-800 mx-auto mb-6"></div>
+            <div class="space-y-3">
+              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-full"></div>
+              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Proof & Stats Strip -->
+  <section class="border-y border-slate-200/80 dark:border-slate-800/80 bg-white/40 dark:bg-slate-900/40 backdrop-blur-md py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div class="space-y-1">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">94%</div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Interview Callback Lift</p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-indigo-600 dark:text-indigo-400">180K+</div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Resumes Evaluated</p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">&lt; 8 sec</div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">AI Scoring Latency</p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-600 dark:text-emerald-400">100%</div>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">ATS Certified Parsability</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3-Step "How It Works" Section -->
+  <section class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+        Simple 3-Step Process
+      </span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight">
+        From overlooked resume to interview magnet
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+        Everything you need to turn vague bullet points into undeniable career impact.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      
+      <!-- Step 1 -->
+      <div class="glass-panel p-8 rounded-3xl relative hover:-translate-y-1 transition-all duration-200 border border-slate-200/80 dark:border-slate-800/80 group">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-display font-extrabold text-xl mb-6 shadow-inner group-hover:scale-110 transition-transform">
+          01
+        </div>
+        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2">
+          Upload or Paste
+        </h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Drop your PDF or DOCX file, or paste raw text. Our parsing engine uses pdfplumber and python-docx to extract content without losing hierarchical structure.
+        </p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="glass-panel p-8 rounded-3xl relative hover:-translate-y-1 transition-all duration-200 border border-slate-200/80 dark:border-slate-800/80 group">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-display font-extrabold text-xl mb-6 shadow-inner group-hover:scale-110 transition-transform">
+          02
+        </div>
+        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2">
+          Deep Multi-Vector Audit
+        </h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Google Gemini 2.5 and deterministic NLP algorithms audit your resume across 6 dimensions: Impact metrics, ATS keywords, clarity, formatting, length, and structure.
+        </p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="glass-panel p-8 rounded-3xl relative hover:-translate-y-1 transition-all duration-200 border border-slate-200/80 dark:border-slate-800/80 group">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-display font-extrabold text-xl mb-6 shadow-inner group-hover:scale-110 transition-transform">
+          03
+        </div>
+        <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white mb-2">
+          Optimize & Export PDF
+        </h3>
+        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Accept 1-click bullet improvements, tailor to your target job description, or load your content into our live visual builder to export an ATS-clean PDF.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Feature Grid Section -->
+  <section class="py-20 bg-slate-100/50 dark:bg-slate-900/30 border-y border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/60 dark:border-violet-800/60">
+          Integrated Suite
+        </span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight">
+          Everything an ambitious candidate needs
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+          Four interconnected tools built with startup-level polish and deterministic AI intelligence.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        
+        <!-- Feature 1: Analyzer -->
+        <div class="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">
+            Resume Analyzer
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Multi-dimensional radar scoring, prioritized High/Medium/Low action items, contact info verification checklist, and direct before/after copyable bullet suggestions.
+          </p>
+          <a href="{% url 'analyzer:analyze' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 dark:text-indigo-400 hover:gap-2 transition-all">
+            Launch Analyzer &rarr;
+          </a>
+        </div>
+
+        <!-- Feature 2: ATS Optimizer -->
+        <div class="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">
+            Job Description ATS Matcher
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Deterministic token matching highlights hard skills, soft skills, and tools missing from your resume before recruiter screens run. Tailors summary & bullets automatically.
+          </p>
+          <a href="{% url 'analyzer:optimize' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 dark:text-violet-400 hover:gap-2 transition-all">
+            Optimize for Job Description &rarr;
+          </a>
+        </div>
+
+        <!-- Feature 3: Split-Pane Builder -->
+        <div class="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">
+            Live Split-Pane Resume Builder
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Form editor on the left with live real-time preview on the right. 3 clean ATS templates (Classic, Modern, Minimal), drag/reorder sections, and inline AI bullet enhancers.
+          </p>
+          <a href="{% url 'builder:builder' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400 hover:gap-2 transition-all">
+            Open Resume Builder &rarr;
+          </a>
+        </div>
+
+        <!-- Feature 4: ATS PDF Export -->
+        <div class="glass-panel p-8 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-slate-900 dark:text-white">
+            Pixel-Perfect PDF Generation
+          </h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            Direct HTML-to-PDF compilation formatted with WeasyPrint & reportlab standards. Single-column, selectable text, and clean semantic heading tags for 100% parsing success.
+          </p>
+          <a href="{% url 'builder:builder' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-600 dark:text-amber-400 hover:gap-2 transition-all">
+            Preview Templates &rarr;
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Before vs After Interactive Showcase -->
+  <section class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+        The ResumeIQ Transformation
+      </span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight">
+        See the difference strong engineering metrics make
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+        Recruiters spend 6 seconds per resume. Weak bullets get skipped; quantified XYZ statements get interviews.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+      
+      <!-- Before Card -->
+      <div class="p-8 rounded-3xl bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/60 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300">
+            Before ResumeIQ (ATS Score: 48)
+          </span>
+          <span class="text-xs text-rose-600 dark:text-rose-400 font-semibold">Rejected by ATS</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl bg-white/70 dark:bg-slate-900/50 border border-rose-200/60 dark:border-rose-900/40">
+            <p class="text-sm text-slate-700 dark:text-slate-300 italic">
+              &ldquo;Responsible for writing backend code and fixing bugs for the web app.&rdquo;
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <span class="text-[10px] bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded">Passive Verb</span>
+              <span class="text-[10px] bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded">Zero Metrics</span>
+              <span class="text-[10px] bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded">Missing Tech Stack</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white/70 dark:bg-slate-900/50 border border-rose-200/60 dark:border-rose-900/40">
+            <p class="text-sm text-slate-700 dark:text-slate-300 italic">
+              &ldquo;Helped the data engineering team with AWS databases and queries.&rdquo;
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <span class="text-[10px] bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded">Vague Contribution</span>
+              <span class="text-[10px] bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 px-2 py-0.5 rounded">No Measurable Outcome</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- After Card -->
+      <div class="p-8 rounded-3xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/60 space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300">
+            After ResumeIQ (ATS Score: 94)
+          </span>
+          <span class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Fast-Tracked to Recruiter Call</span>
+        </div>
+
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl bg-white/70 dark:bg-slate-900/50 border border-emerald-200/60 dark:border-emerald-900/40">
+            <p class="text-sm text-slate-900 dark:text-slate-100 font-medium">
+              &ldquo;Architected 12 Python/FastAPI microservices handling 1.4M daily requests, reducing p99 latency by 38% through Redis query caching.&rdquo;
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">Google XYZ Formula</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">38% Latency Reduction</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">Python, FastAPI, Redis</span>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-white/70 dark:bg-slate-900/50 border border-emerald-200/60 dark:border-emerald-900/40">
+            <p class="text-sm text-slate-900 dark:text-slate-100 font-medium">
+              &ldquo;Spearheaded migration of 2TB legacy data warehouse to AWS Redshift, optimizing SQL query execution by 4.5x and saving $18k in compute costs annually.&rdquo;
+            </p>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">Strong Leadership Verb</span>
+              <span class="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-0.5 rounded font-medium">$18k Annual Savings</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FAQ Accordion Section (React Mounted) -->
+  <section class="py-20 sm:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-200/80 dark:border-slate-800/80">
+    <div class="text-center max-w-2xl mx-auto mb-16 space-y-3">
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-800/60">
+        Frequently Asked Questions
+      </span>
+      <h2 class="font-display font-bold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight">
+        Common questions & answers
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+        Everything you need to know about ResumeIQ scoring, privacy, and ATS rules.
+      </p>
+    </div>
+
+    <!-- React FAQ Mount Point -->
+    <div id="faq-accordion-root"></div>
+  </section>
+
+  <!-- Final Call-To-Action Banner -->
+  <section class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative rounded-3xl overflow-hidden bg-gradient-to-tr from-indigo-700 via-indigo-600 to-violet-700 text-white p-8 sm:p-14 shadow-2xl shadow-indigo-600/30 text-center">
+      
+      <!-- Subtle circles -->
+      <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-white/10 blur-2xl"></div>
+      <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-violet-400/20 blur-2xl"></div>
+
+      <div class="relative z-10 max-w-2xl mx-auto space-y-6">
+        <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight leading-tight">
+          Ready to turn applications into interviews?
+        </h2>
+        <p class="text-base sm:text-lg text-indigo-100 font-normal">
+          Upload your resume now for an instant AI audit. No credit card required, instant results in under 10 seconds.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+          <a href="{% url 'analyzer:analyze' %}" 
+             class="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold text-indigo-700 bg-white hover:bg-slate-50 shadow-lg hover:shadow-xl active:scale-95 transition-all duration-150">
+            Analyze Resume Free
+          </a>
+          <a href="{% url 'builder:builder' %}" 
+             class="w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-bold text-white bg-indigo-900/60 hover:bg-indigo-900/80 border border-white/20 active:scale-95 transition-all duration-150">
+            Start Resume Builder
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- High-Performance Native React Components -->
+<script src="{% static 'js/landing-react.js' %}"></script>
+{% endblock %}

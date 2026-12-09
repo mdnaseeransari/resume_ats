@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found &mdash; ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center px-4 py-16">
+  <div class="max-w-md w-full text-center space-y-6">
+    <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-display font-extrabold text-3xl shadow-inner border border-indigo-200/50 dark:border-indigo-800/50">
+      404
+    </div>
+    
+    <div class="space-y-2">
+      <h1 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+        Lost in career hyperspace?
+      </h1>
+      <p class="text-sm text-slate-600 dark:text-slate-400">
+        We couldn't find the page or resume resource you were looking for. Let's get you back on track.
+      </p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+      <a href="{% url 'core:landing' %}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-md transition-all">
+        Back to Home
+      </a>
+      <a href="{% url 'analyzer:analyze' %}" class="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+        Analyze Resume
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

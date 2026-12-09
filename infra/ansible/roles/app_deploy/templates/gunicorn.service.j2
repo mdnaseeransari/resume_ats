@@ -1,0 +1,24 @@
+[Unit]
+Description=ResumeIQ Gunicorn Application Server
+After=network.target
+
+[Service]
+User={{ app_user }}
+Group={{ app_group }}
+RuntimeDirectory={{ app_name }}
+RuntimeDirectoryMode=0755
+WorkingDirectory={{ app_dir }}
+EnvironmentFile={{ app_dir }}/.env
+ExecStart={{ venv_dir }}/bin/gunicorn \
+    --access-logfile - \
+    --error-logfile - \
+    --workers {{ gunicorn_workers }} \
+    --timeout 120 \
+    --umask 007 \
+    --bind unix:/run/{{ app_name }}/gunicorn.sock \
+    config.wsgi:application
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

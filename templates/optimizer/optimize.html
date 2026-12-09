@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ATS Job Description Matcher & Optimizer &mdash; ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+  
+  <!-- Breadcrumb & Header -->
+  <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+      <a href="{% url 'core:landing' %}" class="hover:underline">Home</a>
+      <span>/</span>
+      <span>ATS Optimizer</span>
+    </div>
+    <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight">
+      Job Description ATS Matcher
+    </h1>
+    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+      Discover exactly why your resume gets filtered out before a human recruiter sees it. Uncover missing hard skills, cloud tools, and keyword density gaps.
+    </p>
+  </div>
+
+  <!-- React ATS Optimizer Mount Point -->
+  <div
+    id="ats-optimizer-root"
+    data-prefill-resume="{{ prefill_text|escape }}"
+    data-prefill-title="{{ prefill_title|escape }}"
+    data-saved-resumes='[{% for r in saved_resumes %}{"id":"{{ r.id }}","title":"{{ r.title|escapejs }}","overall_score":{{ r.overall_score }},"source_text":"{{ r.source_text|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]'
+  >
+    <!-- Server Fallback Skeleton -->
+    <div class="w-full glass-panel rounded-3xl p-8 border border-slate-200 dark:border-slate-800 animate-pulse">
+      <div class="h-6 w-56 bg-slate-200 dark:bg-slate-800 rounded mb-6"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="h-64 bg-slate-100 dark:bg-slate-900 rounded-2xl"></div>
+        <div class="h-64 bg-slate-100 dark:bg-slate-900 rounded-2xl"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ATS Technical Methodology Explainer -->
+  <div class="max-w-4xl mx-auto mt-16 pt-12 border-t border-slate-200/80 dark:border-slate-800/80">
+    <div class="text-center mb-8">
+      <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+        How our deterministic ATS matching layer functions
+      </h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        Eliminates LLM hallucinations by computing exact token overlap and n-gram density first.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="p-6 rounded-2xl glass-panel space-y-2">
+        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">Step 1 &bull; Tokenize</div>
+        <h4 class="font-semibold text-sm text-slate-900 dark:text-white">Exact N-Gram Extraction</h4>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Job requirements are decomposed into multi-word technical entities (e.g. &ldquo;distributed systems&rdquo;, &ldquo;database migrations&rdquo;) rather than single isolated words.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-2xl glass-panel space-y-2">
+        <div class="text-xs font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider">Step 2 &bull; Classify</div>
+        <h4 class="font-semibold text-sm text-slate-900 dark:text-white">Taxonomy Categorization</h4>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Extracted keywords are sorted into Hard Skills, Cloud & DevOps, Leadership/Soft Skills, and Target Titles to show actionable gap vectors.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-2xl glass-panel space-y-2">
+        <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Step 3 &bull; Synthesize</div>
+        <h4 class="font-semibold text-sm text-slate-900 dark:text-white">AI Tailoring & Rewrites</h4>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Google Gemini embeds identified missing keywords into your real career experiences, preserving honesty while satisfying ATS screening criteria.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/analyzer-react.js' %}"></script>
+<script src="{% static 'js/optimizer-react.js' %}"></script>
+{% endblock %}

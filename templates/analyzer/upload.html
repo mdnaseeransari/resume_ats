@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Resume Analyzer &mdash; ResumeIQ{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+  
+  <!-- Breadcrumb & Header -->
+  <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+      <a href="{% url 'core:landing' %}" class="hover:underline">Home</a>
+      <span>/</span>
+      <span>Analyzer</span>
+    </div>
+    <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-white tracking-tight">
+      AI Resume Diagnostic
+    </h1>
+    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400">
+      Evaluate your resume across 6 critical hiring vectors before submitting your next application.
+    </p>
+  </div>
+
+  <!-- React Upload & Paste Mount Point -->
+  <div id="resume-upload-root">
+    <!-- Server Fallback / Initial Skeletal Loader -->
+    <div class="w-full max-w-3xl mx-auto glass-panel rounded-3xl p-8 border border-slate-200 dark:border-slate-800 animate-pulse">
+      <div class="h-6 w-48 bg-slate-200 dark:bg-slate-800 rounded mb-4"></div>
+      <div class="h-40 bg-slate-100 dark:bg-slate-900 rounded-2xl mb-6"></div>
+      <div class="h-10 w-32 bg-slate-200 dark:bg-slate-800 rounded ml-auto"></div>
+    </div>
+  </div>
+
+  <!-- Recent Analyses for Logged In or Session Guests -->
+  {% if recent_analyses %}
+    <div class="max-w-3xl mx-auto mt-12 pt-8 border-t border-slate-200/80 dark:border-slate-800/80">
+      <h3 class="font-display font-semibold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-4">
+        Recent Scans
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {% for scan in recent_analyses %}
+          <a href="{% url 'analyzer:results' scan.id %}" 
+             class="glass-panel p-4 rounded-2xl hover:border-indigo-400 hover:shadow-md transition-all flex items-center justify-between group">
+            <div class="truncate mr-3">
+              <p class="font-medium text-xs text-slate-900 dark:text-white truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
+                {{ scan.title }}
+              </p>
+              <p class="text-[11px] text-slate-500">
+                {{ scan.created_at|date:"M d, Y" }}
+              </p>
+            </div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold {% if scan.overall_score >= 80 %}bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/50{% elif scan.overall_score >= 60 %}bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/50{% else %}bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/50{% endif %}">
+              {{ scan.overall_score }}
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 6 Vectors Evaluation Breakdown Explainer -->
+  <div class="max-w-4xl mx-auto mt-16 pt-12 border-t border-slate-200/80 dark:border-slate-800/80">
+    <div class="text-center mb-8">
+      <h3 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+        What our evaluation rubric analyzes
+      </h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        Calibrated against real recruiter screening habits and modern ATS algorithms.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 text-center">
+      <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800/70">
+        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Impact</div>
+        <p class="text-[11px] text-slate-500">Google XYZ formula & metrics</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800/70">
+        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Keywords</div>
+        <p class="text-[11px] text-slate-500">Tech stack & ATS density</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800/70">
+        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Structure</div>
+        <p class="text-[11px] text-slate-500">Section order & hierarchy</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800/70">
+        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Clarity</div>
+        <p class="text-[11px] text-slate-500">Active verbs & conciseness</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800/70">
+        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Formatting</div>
+        <p class="text-[11px] text-slate-500">ATS column parsability</p>
+      </div>
+      <div class="p-4 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800/70">
+        <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-1">Length</div>
+        <p class="text-[11px] text-slate-500">Word count & page density</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/analyzer-react.js' %}"></script>
+{% endblock %}

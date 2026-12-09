@@ -1,0 +1,210 @@
+---
+- name: Create dedicated application system user
+  ansible.builtin.user:
+    name: "{{ app_user }}"
+    group: "{{ app_group }}"
+    system: true
+    shell: /bin/bash
+    home: "{{ app_dir }}"
+    create_home: false
+
+- name: Ensure application directory exists
+  ansible.builtin.file:
+    path: "{{ app_dir }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0750"
+
+# -----------------------------------------------------------------------------
+# Option A: Sync local project directory (default)
+# -----------------------------------------------------------------------------
+- name: Package local source archive on control node
+  ansible.builtin.command:
+    cmd: >-
+      tar -czf /tmp/resumeiq-src.tar.gz
+      --exclude=.git
+      --exclude=venv
+      --exclude=.venv
+      --exclude=__pycache__
+      --exclude=*.pyc
+      --exclude=db.sqlite3
+      --exclude=staticfiles
+      --exclude=media
+      --exclude=infra
+      --exclude=.env
+      --exclude=*.pem
+      -C {{ local_project_root }} .
+  delegate_to: localhost
+  become: false
+  run_once: true
+  when: deploy_source == 'local'
+  changed_when: true
+
+- name: Upload and extract source archive onto EC2 instance
+  ansible.builtin.unarchive:
+    src: /tmp/resumeiq-src.tar.gz
+    dest: "{{ app_dir }}"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+  when: deploy_source == 'local'
+  notify: Restart gunicorn
+
+- name: Remove temporary local archive
+  ansible.builtin.file:
+    path: /tmp/resumeiq-src.tar.gz
+    state: absent
+  delegate_to: localhost
+  become: false
+  run_once: true
+  when: deploy_source == 'local'
+
+# -----------------------------------------------------------------------------
+# Option B: Clone from Git repository
+# -----------------------------------------------------------------------------
+- name: Clone ResumeIQ repository from Git
+  ansible.builtin.git:
+    repo: "{{ git_repo_url }}"
+    dest: "{{ app_dir }}"
+    version: "{{ git_branch }}"
+    force: true
+  when: deploy_source == 'git'
+  notify: Restart gunicorn
+
+# -----------------------------------------------------------------------------
+# Python Virtual Environment & Dependencies
+# -----------------------------------------------------------------------------
+- name: Create Python virtual environment and install dependencies
+  ansible.builtin.pip:
+    requirements: "{{ app_dir }}/requirements.txt"
+    virtualenv: "{{ venv_dir }}"
+    virtualenv_command: python3 -m venv
+  notify: Restart gunicorn
+
+- name: Ensure application files and virtualenv are owned by app user
+  ansible.builtin.command:
+    cmd: "chown -R {{ app_user }}:{{ app_group }} {{ app_dir }}"
+  changed_when: false
+
+# -----------------------------------------------------------------------------
+# Secret Key & Production .env Configuration
+# -----------------------------------------------------------------------------
+- name: Check if persistent SECRET_KEY file already exists
+  ansible.builtin.stat:
+    path: "{{ app_dir }}/.secret_key"
+  register: secret_key_stat
+  when: django_secret_key is not defined or django_secret_key == ''
+
+- name: Generate persistent Django SECRET_KEY if none provided
+  ansible.builtin.shell: |
+    python3 -c "import secrets; print(secrets.token_urlsafe(48))" > "{{ app_dir }}/.secret_key"
+    chown {{ app_user }}:{{ app_group }} "{{ app_dir }}/.secret_key"
+    chmod 0600 "{{ app_dir }}/.secret_key"
+  when:
+    - django_secret_key is not defined or django_secret_key == ''
+    - not secret_key_stat.stat.exists
+
+- name: Read generated Django SECRET_KEY
+  ansible.builtin.slurp:
+    src: "{{ app_dir }}/.secret_key"
+  register: slurped_secret_key
+  when: django_secret_key is not defined or django_secret_key == ''
+
+- name: Set resolved SECRET_KEY fact
+  ansible.builtin.set_fact:
+    resolved_secret_key: >-
+      {{ django_secret_key if (django_secret_key is defined and django_secret_key != '')
+         else (slurped_secret_key.content | b64decode | trim) }}
+  no_log: true
+
+- name: Render production .env file
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ app_dir }}/.env"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0640"
+  no_log: true
+  notify: Restart gunicorn
+
+# -----------------------------------------------------------------------------
+# Django Migrations, Static Files & Seed Demo Data
+# -----------------------------------------------------------------------------
+- name: Run Django database migrations
+  ansible.builtin.command:
+    cmd: "sudo -u {{ app_user }} {{ venv_dir }}/bin/python manage.py migrate --noinput"
+    chdir: "{{ app_dir }}"
+  register: migrate_result
+  changed_when: "'No migrations to apply.' not in migrate_result.stdout"
+
+- name: Collect static files for WhiteNoise & Nginx
+  ansible.builtin.command:
+    cmd: "sudo -u {{ app_user }} {{ venv_dir }}/bin/python manage.py collectstatic --noinput"
+    chdir: "{{ app_dir }}"
+  register: collectstatic_result
+  changed_when: "'0 static files copied' not in collectstatic_result.stdout"
+
+- name: Seed initial demo data (idempotent)
+  ansible.builtin.command:
+    cmd: "sudo -u {{ app_user }} {{ venv_dir }}/bin/python manage.py seed_demo"
+    chdir: "{{ app_dir }}"
+  when: seed_demo_data | bool
+  changed_when: false
+
+- name: Ensure media directory exists with proper ownership
+  ansible.builtin.file:
+    path: "{{ app_dir }}/media"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0770"
+
+# -----------------------------------------------------------------------------
+# Gunicorn Systemd Service & Nginx Reverse Proxy
+# -----------------------------------------------------------------------------
+- name: Install Gunicorn systemd service unit
+  ansible.builtin.template:
+    src: gunicorn.service.j2
+    dest: "/etc/systemd/system/{{ app_name }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Reload systemd
+    - Restart gunicorn
+
+- name: Ensure Gunicorn service is enabled and running
+  ansible.builtin.systemd:
+    name: "{{ app_name }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Configure Nginx virtual host for ResumeIQ
+  ansible.builtin.template:
+    src: nginx_resumeiq.conf.j2
+    dest: "/etc/nginx/sites-available/{{ app_name }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart nginx
+
+- name: Enable ResumeIQ Nginx site
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ app_name }}"
+    dest: "/etc/nginx/sites-enabled/{{ app_name }}"
+    state: link
+  notify: Restart nginx
+
+- name: Remove default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Restart nginx
+
+- name: Validate Nginx configuration syntax
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Flush handlers before verification
+  ansible.builtin.meta: flush_handlers

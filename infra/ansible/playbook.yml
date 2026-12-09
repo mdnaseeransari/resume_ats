@@ -1,0 +1,32 @@
+---
+- name: Provision and Deploy ResumeIQ on AWS EC2
+  hosts: resumeiq_servers
+  become: true
+  gather_facts: false
+
+  pre_tasks:
+    - name: Wait for EC2 SSH connection to become available
+      ansible.builtin.wait_for_connection:
+        connect_timeout: 5
+        delay: 2
+        sleep: 5
+        timeout: 120
+
+    - name: Gather system facts
+      ansible.builtin.setup:
+
+  roles:
+    - system_setup
+    - app_deploy
+
+  post_tasks:
+    - name: Verify ResumeIQ HTTP endpoint responds locally
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/"
+        status_code: [200, 301, 302]
+      retries: 5
+      delay: 3
+
+    - name: Print live application URL
+      ansible.builtin.debug:
+        msg: "ResumeIQ deployed successfully! Access it at http://{{ ansible_host }}"
